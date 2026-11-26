@@ -338,8 +338,9 @@ public final class MobileReader extends AccessibilityService {
             if (!expanded || source != null) addVisibleText(node, page.text, mobile);
         } else {
             if (!expanded) return;
-            // 嵌入式页面的容器可能标为不可见，仍检查其子节点，只采纳实际可见的文字。
+            // 恢复路径：运营商页面可能把正文节点标为不可见，仍采纳其中的文字，由解析层校验。
             page.invisible++;
+            addVisibleText(node, page.text, mobile);
         }
         for (int index = 0; index < node.getChildCount() && page.hasRoom(); index++) {
             AccessibilityNodeInfo child = node.getChild(index);

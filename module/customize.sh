@@ -10,7 +10,11 @@ pm path --user 0 "$PACKAGE" >/dev/null 2>&1 && installed=true
 ui_print "- 安装澎湃 SIM 卡余量查询"
 size=$(wc -c < "$MODPATH/usage.apk")
 if ! pm install -r --user 0 -S "$size" < "$MODPATH/usage.apk"; then
-  abort "澎湃 SIM 卡余量查询安装失败。"
+  # 本地构建的签名与官方发布包不同，覆盖安装被签名拦截时先移除旧包。
+  pm uninstall --user 0 "$PACKAGE" >/dev/null 2>&1
+  installed=false
+  pm install --user 0 -S "$size" < "$MODPATH/usage.apk" ||
+    abort "澎湃 SIM 卡余量查询安装失败。"
 fi
 # 由 Root 配置本模块的读取权限。
 pm grant --user 0 "$PACKAGE" android.permission.READ_PHONE_STATE ||
